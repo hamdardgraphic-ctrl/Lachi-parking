@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#126b46">
+<title>لاچی میلہ موٹر سائیکل پارکنگ</title>
+<style>
+:root{--green:#126b46;--light:#eaf5ef;--ink:#17231d;--muted:#66756d;--line:#d9e5dd}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:var(--ink);font-family:system-ui,"Noto Nastaliq Urdu",Arial,sans-serif}
+header{background:linear-gradient(135deg,#0d5036,#198457);color:white;padding:22px 16px;text-align:center}
+header h1{font-size:25px;margin:0 0 5px}header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:720px;margin:auto;padding:14px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+nav button,.btn{border:0;border-radius:12px;padding:12px 8px;background:var(--green);color:white;font-size:15px;font-weight:700}
+nav button{background:white;color:var(--green);border:1px solid var(--line)}
+nav button.active{background:var(--green);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px #163d2410}
+h2{font-size:19px;margin:0 0 13px;color:var(--green)}
+label{display:block;font-weight:650;font-size:14px;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #cbd9d0;border-radius:10px;font:inherit;font-size:16px;background:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;margin-top:13px;cursor:pointer}
+.btn.secondary{background:#e8f2ec;color:var(--green);border:1px solid var(--line)}
+.btn.danger{background:#a93232}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:var(--light);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:23px;color:var(--green)}
+.ticket{text-align:center;border:2px dashed #9bb9a6;padding:16px;border-radius:14px}
+.ticket h3{margin:0;color:var(--green);font-size:21px}
+.ticket .num{font-size:24px;font-weight:800;margin:8px}
+#qrcode{display:flex;justify-content:center;margin:12px auto}
+#qrcode img,#qrcode canvas{max-width:190px;height:auto!important}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
+.item strong{color:var(--green)}
+.item .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item button{border:0;border-radius:9px;padding:8px 10px;background:var(--green);color:white}
+#reader{width:100%;max-width:420px;margin:auto}
+.notice{background:#fff8df;border:1px solid #ead99b;padding:11px;border-radius:10px;font-size:13px;line-height:1.6}
+@media(max-width:420px){.grid{grid-template-columns:1fr}nav button{font-size:13px;padding:10px 4px}}
+@media print{
+  @page{size:58mm auto;margin:3mm}
+  body{background:white;width:52mm;margin:0;font-family:Arial,system-ui,sans-serif;color:#000}
+  header,nav,main>section:not(#new),main>.notice,.no-print,.screen-only,
+  #new>.card:first-child,#ticketCard>button{display:none!important}
+  main{width:52mm;max-width:52mm;padding:0;margin:0}
+  #ticketCard{display:block!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+  #ticket{display:block!important;width:52mm;border:0!important;border-radius:0!important;padding:1mm!important;margin:0!important}
+  #ticket h3{font-size:14px;color:#000;margin:0 0 3mm}
+  #ticket .num{font-size:18px;margin:2mm 0}
+  #qrcode img,#qrcode canvas{width:34mm!important;height:34mm!important}
+  #ticketBike,#ticketTime,#ticketFee{font-size:11px;margin:1.5mm 0}
+  #ticket .small{font-size:9px;color:#000}
+}
+</style>
+</head>
+<body>
+<header><h1>لاچی میلہ</h1><p>موٹر سائیکل پارکنگ مینجمنٹ سسٹم</p></header>
+<main>
+<nav class="no-print">
+<button class="active" data-tab="new">نیا ٹوکن</button>
+<button data-tab="scan">QR اسکین</button>
+<button data-tab="records">ریکارڈ</button>
+</nav>
+
+<section id="new" class="tab">
+<div class="card">
+<h2>موٹر سائیکل جمع کریں</h2>
+<label>موٹر سائیکل نمبر</label><input id="bike" placeholder="مثلاً KOH-1234" autocomplete="off">
+<div class="grid">
+<div><label>فیس کا طریقہ</label><select id="feeMode"><option value="hourly">فی گھنٹہ</option><option value="fixed">مقررہ فیس</option></select></div>
+<div><label>فیس (روپے)</label><input id="rate" type="number" min="0" value="50"></div>
+</div>
+<label>اضافی نوٹ (اختیاری)</label><input id="note" placeholder="مثلاً رنگ یا پہچان">
+<button class="btn" id="create">ٹوکن بنائیں اور QR دکھائیں</button>
+<p class="small">ٹوکن بننے کے بعد گاہک کو QR کوڈ دکھائیں تاکہ وہ اپنے موبائل سے اس کی تصویر لے سکے۔</p>
+</div>
+<div class="card hidden" id="ticketCard">
+<div class="ticket" id="ticket">
+<h3>لاچی میلہ موٹر سائیکل پارکنگ</h3>
+<div class="num" id="ticketNo"></div>
+<div id="qrcode"></div>
+<div id="ticketBike"></div><div id="ticketTime"></div><div id="ticketFee"></div>
+<p class="small">واپسی پر یہی QR کوڈ دکھائیں۔ موٹر سائیکل نمبر کی تصدیق ضروری ہے۔</p><p class="small"><strong>نوٹ: اپنا ضروری سامان ساتھ لے جائیں۔</strong></p>
+</div>
+<div class="no-print">
+<button class="btn secondary" onclick="thermalPrint()">تھرمل پرنٹر سے چھوٹا ٹوکن پرنٹ کریں</button>
+<button class="btn secondary" onclick="saveTicketImage()">ٹوکن کی تصویر محفوظ کریں</button>
+<p class="small">پرنٹر موجود ہو تو موبائل کے Print مینو سے 58mm رسید پرنٹ کریں۔ پرنٹر نہ ہو تو تصویر محفوظ کرکے گاہک کو دکھائیں یا شیئر کریں۔</p>
+</div>
+</div>
+</section>
+
+<section id="scan" class="tab hidden">
+<div class="card">
+<h2>QR کوڈ اسکین کریں</h2>
+<p class="small">گاہک کے موبائل پر موجود ٹوکن کا QR کوڈ اپنے موبائل کے کیمرے کے سامنے رکھیں۔</p>
+<button class="btn" id="startScan">کیمرہ شروع کریں</button>
+<button class="btn secondary" id="stopScan">کیمرہ بند کریں</button>
+<div id="reader"></div>
+<div id="scanResult" class="hidden"></div>
+</div>
+<div class="card">
+<h2>ٹوکن نمبر سے تلاش</h2>
+<label>ٹوکن نمبر</label><input id="manualToken" placeholder="مثلاً LM-00001">
+<button class="btn secondary" id="findToken">ریکارڈ تلاش کریں</button>
+<div id="manualResult"></div>
+</div>
+</section>
+
+<section id="records" class="tab hidden">
+<div class="card">
+<h2>پارکنگ کا حساب</h2>
+<div class="stats">
+<div class="stat"><span>اس وقت پارک موٹر سائیکلیں</span><b id="activeCount">0</b></div>
+<div class="stat"><span>آج واپس کی گئی</span><b id="returnedCount">0</b></div>
+<div class="stat"><span>آج کی وصولی</span><b id="todayIncome">0</b></div>
+<div class="stat"><span>کل ریکارڈ</span><b id="totalCount">0</b></div>
+</div>
+</div>
+<div class="card">
+<h2>تمام ٹوکن</h2>
+<input id="search" placeholder="ٹوکن یا موٹر سائیکل نمبر تلاش کریں">
+<div id="recordList"></div>
+<button class="btn secondary" id="export">ریکارڈ CSV ڈاؤن لوڈ کریں</button>
+<p class="small">ریکارڈ اسی موبائل کے براؤزر میں محفوظ ہوتا ہے۔ براؤزر کا ڈیٹا صاف کرنے یا موبائل بدلنے سے پہلے CSV محفوظ کرلیں۔</p>
+</div>
+</section>
+
+<div class="notice">اہم حفاظت: صرف QR کوڈ دیکھ کر موٹر سائیکل حوالے نہ کریں۔ QR ریکارڈ کے ساتھ موٹر سائیکل کی نمبر پلیٹ اور دوسری شناخت بھی لازماً ملائیں۔</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const KEY='lachi_mela_parking_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]'), scanner=null, scanning=false;
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(records));render()};
+const fmt=d=>new Date(d).toLocaleString('ur-PK',{dateStyle:'short',timeStyle:'short'});
+const today=()=>new Date().toDateString();
+function token(){let n=1;records.forEach(r=>{let x=Number((r.token||'').split('-').pop());if(x>=n)n=x+1});return 'LM-'+String(n).padStart(5,'0')}
+function render(){
+ const active=records.filter(r=>!r.returned), returnedToday=records.filter(r=>r.returned&&new Date(r.out).toDateString()===today());
+ const income=records.filter(r=>r.returned&&new Date(r.out).toDateString()===today()).reduce((s,r)=>s+Number(r.paid||0),0);
+ $('activeCount').textContent=active.length;$('returnedCount').textContent=returnedToday.length;$('todayIncome').textContent=income;$('totalCount').textContent=records.length;
+ const q=($('search').value||'').toLowerCase();
+ const list=records.filter(r=>(r.token+' '+r.bike).toLowerCase().includes(q)).slice().reverse();
+ $('recordList').innerHTML=list.length?list.map(r=>`<div class="item"><div class="row"><strong>${r.token}</strong><span>${r.returned?'واپس ہوگئی':'پارک ہے'}</span></div><div>موٹر سائیکل: ${esc(r.bike)}</div><div class="small">داخلہ: ${fmt(r.in)} · فیس: ${r.rate} روپے (${r.mode==='hourly'?'فی گھنٹہ':'مقررہ'})</div>${r.returned?`<div class="small">واپسی: ${fmt(r.out)} · وصولی: ${r.paid} روپے</div>`:`<button onclick="showReturn('${r.token}')">واپسی مکمل کریں</button>`}</div>`).join(''):'<p class="small">کوئی ریکارڈ موجود نہیں۔</p>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function thermalPrint(){
+ if(!$('ticketCard') || $('ticketCard').classList.contains('hidden')){alert('پہلے ٹوکن بنائیں۔');return}
+ window.print();
+}
+async function saveTicketImage(){
+ const node=$('ticket');
+ if($('ticketCard').classList.contains('hidden')){alert('پہلے ٹوکن بنائیں۔');return}
+ if(!window.html2canvas){alert('تصویر بنانے کی سہولت لوڈ نہیں ہوئی۔ انٹرنیٹ چیک کریں۔');return}
+ try{
+   const canvas=await html2canvas(node,{backgroundColor:'#ffffff',scale:3,useCORS:true});
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   const file=new File([blob],$('ticketNo').textContent+'.png',{type:'image/png'});
+   if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+     await navigator.share({files:[file],title:'لاچی میلہ پارکنگ ٹوکن',text:'اپنا ٹوکن واپسی پر دکھائیں۔'});
+   }else{
+     const url=URL.createObjectURL(blob),a=document.createElement('a');
+     a.href=url;a.download=$('ticketNo').textContent+'.png';a.click();
+     setTimeout(()=>URL.revokeObjectURL(url),1500);
+     alert('ٹوکن کی تصویر ڈاؤن لوڈ ہوگئی۔ اب گاہک کو دکھائیں یا شیئر کریں۔');
+   }
+ }catch(e){alert('تصویر محفوظ نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔')}
+}
+function create(){
+ const bike=$('bike').value.trim().toUpperCase(),rate=Number($('rate').value),mode=$('feeMode').value;
+ if(!bike){alert('موٹر سائیکل نمبر درج کریں۔');return}if(!(rate>=0)){alert('درست فیس درج کریں۔');return}
+ const r={token:token(),bike,rate,mode,note:$('note').value.trim(),in:new Date().toISOString(),returned:false};
+ records.push(r);save();$('ticketCard').classList.remove('hidden');$('ticketNo').textContent=r.token;$('ticketBike').textContent='موٹر سائیکل نمبر: '+r.bike;$('ticketTime').textContent='داخلہ: '+fmt(r.in);$('ticketFee').textContent=(mode==='hourly'?'فی گھنٹہ فیس: ':'مقررہ فیس: ')+rate+' روپے';
+ $('qrcode').innerHTML='';if(window.QRCode)new QRCode($('qrcode'),{text:r.token,width:190,height:190,correctLevel:QRCode.CorrectLevel.H});else $('qrcode').textContent='QR لائبریری لوڈ نہیں ہوئی؛ انٹرنیٹ چیک کریں۔';
+ $('bike').value='';$('note').value='';$('ticketCard').scrollIntoView({behavior:'smooth'});
+}
+function getRecord(code){return records.find(r=>r.token===String(code).trim().toUpperCase())}
+function resultBox(target,r){
+ if(!r){target.innerHTML='<p class="notice">یہ ٹوکن ریکارڈ میں نہیں ملا۔</p>';return}
+ target.innerHTML=`<div class="item"><strong>${r.token}</strong><div>موٹر سائیکل نمبر: ${esc(r.bike)}</div><div class="small">داخلہ: ${fmt(r.in)}</div><div>${r.returned?'یہ ٹوکن پہلے ہی واپس ہو چکا ہے۔':'حالت: پارکنگ میں موجود'}</div>${!r.returned?`<button onclick="showReturn('${r.token}')">نمبر پلیٹ ملائی، واپسی مکمل کریں</button>`:''}</div>`;
+}
+function showReturn(code){
+ const r=getRecord(code);if(!r||r.returned)return;
+ const hours=Math.max(1,Math.ceil((Date.now()-new Date(r.in).getTime())/3600000));
+ const due=r.mode==='hourly'?hours*Number(r.rate):Number(r.rate);
+ const confirmText=`ٹوکن: ${r.token}\nموٹر سائیکل: ${r.bike}\nوقت: ${hours} گھنٹے (یا اس کا حصہ)\nوصولی: ${due} روپے\n\nکیا نمبر پلیٹ اور موٹر سائیکل کی شناخت ملانے کے بعد واپسی مکمل کریں؟`;
+ if(confirm(confirmText)){r.returned=true;r.out=new Date().toISOString();r.paid=due;save();alert('واپسی درج ہوگئی۔ ٹوکن بند کردیا گیا ہے۔');$('scanResult').innerHTML='';$('manualResult').innerHTML=''}
+}
+async function startScan(){
+ if(!window.Html5Qrcode){alert('اسکینر لوڈ نہیں ہوا۔ انٹرنیٹ چیک کریں اور ویب ایپ HTTPS پر کھولیں۔');return}
+ try{scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},async text=>{await stopScan();const r=getRecord(text);resultBox($('scanResult'),r);$('scanResult').classList.remove('hidden')});scanning=true}catch(e){alert('کیمرہ شروع نہیں ہوسکا۔ براہ کرم کیمرے کی اجازت دیں اور ویب ایپ HTTPS پر کھولیں۔')}
+}
+async function stopScan(){if(scanner&&scanning){try{await scanner.stop();scanner.clear()}catch(e){}scanning=false}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='records')render()});
+$('create').onclick=create;$('startScan').onclick=startScan;$('stopScan').onclick=stopScan;
+$('findToken').onclick=()=>resultBox($('manualResult'),getRecord($('manualToken').value));
+$('search').oninput=render;
+$('export').onclick=()=>{let rows=[['Token','Bike','Entry','Return','Fee mode','Rate','Paid','Status'],...records.map(r=>[r.token,r.bike,r.in,r.out||'',r.mode,r.rate,r.paid||'',r.returned?'Returned':'Parked'])];let csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='lachi-parking-records.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body></html>
